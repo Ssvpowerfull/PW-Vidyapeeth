@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, authApi } from '../api';
 import { useAuth } from '../auth';
 import { Field, Page } from '../components/ui';
+import { PilotUsageCard } from '../components/PilotUsageCard';
 import { messageOf } from '../format';
 import { useI18n } from '../language';
 import type { StaffAccount, UiLanguage } from '../types';
@@ -103,6 +104,7 @@ export function SettingsPage() {
 
       {user?.role === 'admin' ? (
         <>
+          <PilotUsageCard />
           <form className="card form-grid" onSubmit={createMember}>
             <h2>{t('settings.addTeamMember')}</h2>
             <p className="muted">{t('settings.addTeamHint')}</p>
