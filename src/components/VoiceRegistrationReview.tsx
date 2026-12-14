@@ -19,7 +19,6 @@ export function VoiceRegistrationReview({session,onConfirmed}:{session:Session;o
   if(session.registrationStatus==='confirmed') return <section className="card"><h2>Registration completed</h2><p>{session.studentName} and {session.parentName} are linked to this session.</p><p>Current application stage: <strong>{session.admission && typeof session.admission === 'object' ? session.admission.stage : 'No linked application'}</strong></p><p className="muted">Application stages are changed manually in Admissions.</p></section>;
   return <section className="card stack">
     <h2>AI Extracted Information</h2>
-    <p>{session.registrationStatus==='unavailable'?'Extraction was unavailable. Enter verified details to register.':'Automatic registration could not safely finish. Review missing or conflicting details against the conversation.'}</p>
     {error && <div role="alert" className="banner danger">{error}</div>}
     <form className="form-grid" onSubmit={async e=>{
       e.preventDefault(); if(!verified||busy) return;setBusy(true);setError('');
@@ -28,10 +27,10 @@ export function VoiceRegistrationReview({session,onConfirmed}:{session:Session;o
     }}>
       {fields.map(([key,label])=><label key={key}>{label}
         {key==='relation'||key==='preferredLanguage'?<select value={form[key]} onChange={e=>{setForm({...form,[key]:e.target.value});setVerified(false);}} required={key==='relation'}>
-          <option value="">Not provided</option>
+          <option value=""></option>
           {(key==='relation'?['father','mother','guardian','other']:['en','te','mixed']).map(v=><option key={v} value={v}>{v}</option>)}
         </select>:<input value={form[key]} required={key!=='targetProgram'} onChange={e=>{setForm({...form,[key]:e.target.value});setVerified(false);}} />}
-        <small className="muted">{session.registrationExtract?.[key]?.evidence || (key==='phone' && session.directCall?.contactRole==='parent' ? 'Counsellor-entered number — verify identity' : 'Not extracted')}</small>
+        {session.registrationExtract?.[key]?.evidence ? <small className="muted">{session.registrationExtract[key]?.evidence}</small> : null}
       </label>)}
       {user?.role==='counsellor' && <div className="form-actions"><label style={{display:'flex',alignItems:'center',gap:10}}><input style={{width:16,height:16,margin:0}} type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> I verified the identity and details with the family.</label><button disabled={!verified||busy} type="submit">Confirm & Register</button></div>}
     </form>
