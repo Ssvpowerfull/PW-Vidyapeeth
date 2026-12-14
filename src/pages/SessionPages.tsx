@@ -297,7 +297,14 @@ export function SessionPage() {
         </div>
       </div>
       {error ? <div className="banner danger">{error}</div> : null}
-      {session.status === 'failed' ? <div className="banner danger">{session.processingError || t('sessions.failed')}</div> : null}
+      {session.status === 'failed' ? <div className="banner danger" role="alert">{session.processingError || t('sessions.failed')}</div> : null}
+      {session.status === 'failed' && !playback && (bundle.audio || bundle.transcript?.source === 'text') ? (
+        <div><button type="button" className="secondary" disabled={phase !== 'idle'} onClick={async () => {
+          setPhase('processing');
+          try { await api(`/sessions/${id}/process`, {method:'POST'}); await load(); }
+          catch (err) { setPhase('idle'); setError(messageOf(err)); }
+        }}>{t('sessions.reprocess')}</button></div>
+      ) : null}
       {session.directCall && <section className="card stack">
         <h2>Phone counselling</h2>
         <p>{session.directCall.contactRole === 'student' ? 'Student' : 'Parent / guardian'} mobile: <strong>{session.directCall.phone}</strong></p>
