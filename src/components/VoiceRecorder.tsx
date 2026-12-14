@@ -4,6 +4,13 @@ import { useI18n } from '../language';
 
 type RecorderState = 'idle' | 'recording' | 'paused' | 'ready';
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const ALLOWED_AUDIO = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'webm']);
+
+function isAllowedAudio(file: File) {
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  if (ALLOWED_AUDIO.has(extension)) return true;
+  return file.type.startsWith('audio/') || file.type === 'video/webm';
+}
 
 function pickMime() {
   if (typeof MediaRecorder === 'undefined') return '';
@@ -184,7 +191,7 @@ export function VoiceRecorder({
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    if (file.type && !file.type.startsWith('audio/') && file.type !== 'video/webm') {
+    if (!isAllowedAudio(file)) {
       setError(t('recorder.invalidFile'));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -210,9 +217,9 @@ export function VoiceRecorder({
         accumulatedRef.current = durationMs;
         setElapsed(durationMs);
       }
+      probe.onerror = null;
       probe.src = '';
     };
-    probe.onerror = () => setError(t('recorder.invalidFile'));
     probe.src = url;
   }
 

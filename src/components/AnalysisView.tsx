@@ -159,7 +159,6 @@ export function AnalysisView({ analysis, session }: { analysis: Analysis | null;
         <p className="quote">{analysis.summary || t('common.none')}</p>
         <div className="chips" style={{ marginTop: '0.8rem' }}>
           <span className={`badge ${analysis.language}`}>{t(`lang.${analysis.language}` as MessageKey)}</span>
-          {analysis.provider ? <span className="chip">{analysis.provider}</span> : null}
         </div>
       </article>
       <article className="card">
